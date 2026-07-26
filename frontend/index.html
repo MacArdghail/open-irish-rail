@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Irish Train Updates - Live Irish Rail Service Updates Without Twitter</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f9fafb;
+            min-height: 100vh;
+        }
+        .page-container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem 3rem;
+        }
+
+        .page-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .train-icon {
+            width: 28px;
+            height: 28px;
+            color: #1a56db;
+            flex-shrink: 0;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #111827;
+            margin: 0;
+        }
+
+        .header-sub {
+            margin: 0.25rem 0 0 2.4rem;
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .feed-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.78rem;
+            color: #9ca3af;
+            margin-bottom: 1rem;
+        }
+        .feed-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .feed-item {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 0.9rem 1.1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            transition: box-shadow 0.15s ease;
+        }
+
+        .item-date {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            font-weight: 500;
+        }
+
+        .item-text {
+            margin: 0;
+            font-size: 0.95rem;
+            color: #1f2937;
+            line-height: 1.5;
+        }
+
+        .feed-empty {
+            color: #6b7280;
+            font-size: 0.95rem;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        .feed-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            padding: 4rem 0;
+            color: #6b7280;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid #e5e7eb;
+            border-top-color: #1a56db;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .footer {
+            margin-top: 4rem;
+            padding: 3rem 1rem 2rem;
+            background-color: #ffffff;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .footer-content {
+            max-width: 680px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+        }
+
+        .footer-left h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.3rem;
+            color: #1B2B44;
+            font-weight: 700;
+        }
+
+        .footer-left p {
+            margin: 0;
+            color: #666;
+            font-size: 0.85rem;
+            max-width: 400px;
+            line-height: 1.5;
+        }
+
+        .footer-right a {
+            color: #1B2B44;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .footer-right a:hover {
+            text-decoration: underline;
+        }
+
+        .disclaimer {
+            max-width: 680px;
+            margin: 0 auto 2rem;
+            padding: 1.25rem;
+            color: #455A64;
+            background-color: #f9fafb;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            line-height: 1.6;
+        }
+
+        .disclaimer strong {
+            font-weight: 600;
+        }
+
+        .disclaimer a {
+            color: #1B2B44;
+            text-decoration: none;
+        }
+
+        .disclaimer a:hover {
+            text-decoration: underline;
+        }
+
+        .footer-bottom {
+            max-width: 680px;
+            margin: 0 auto;
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .footer-bottom p {
+            margin: 0.25rem 0;
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .footer-bottom a {
+            color: #1B2B44;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .footer-bottom a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .footer {
+                padding: 2rem 1rem 1.5rem;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <header class="page-header">
+            <div class="header-title">
+                <h1>Irish Train Updates</h1>
+            </div>
+            <p>Live updates without a need for X/twitter</p>
+        </header>
+
+        <div class="feed-meta">
+            <span id="lastUpdated">Loading...</span>
+        </div>
+
+        <div id="content">
+            <div class="feed-loading">
+                <div class="spinner"></div>
+                <span>Loading updates...</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://backend-withered-butterfly-9631.fly.dev/feed';
+
+        function stripHtml(html) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = html;
+            return tmp.textContent || tmp.innerText || '';
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const time = date.toLocaleTimeString('en-IE', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: false
+            });
+            const day = date.getDate();
+            const month = date.toLocaleDateString('en-IE', { month: 'short' });
+            
+            return `${time} · ${day} ${month}`;
+        }
+
+        async function loadUpdates() {
+            const contentDiv = document.getElementById('content');
+            const lastUpdatedDiv = document.getElementById('lastUpdated');
+            
+            contentDiv.innerHTML = `
+                <div class="feed-loading">
+                    <div class="spinner"></div>
+                    <span>Loading updates...</span>
+                </div>
+            `;
+
+            try {
+                const response = await fetch(API_URL);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch updates');
+                }
+
+                const data = await response.json();
+
+                if (data.error) {
+                    contentDiv.innerHTML = '<div class="feed-empty">Failed to find updates</div>';
+                    lastUpdatedDiv.textContent = 'Failed to load';
+                    return;
+                }
+
+                if (!data.items || data.items.length === 0) {
+                    contentDiv.innerHTML = '<div class="feed-empty">No updates available at the moment.</div>';
+                    return;
+                }
+
+                const feedItems = data.items.map(item => `
+                    <li class="feed-item">
+                        <div class="item-date">${formatDate(item.pubDate)}</div>
+                        <p class="item-text">${stripHtml(item.title)}</p>
+                    </li>
+                `).join('');
+
+                contentDiv.innerHTML = `<ul class="feed-list">${feedItems}</ul>`;
+                
+                const now = new Date();
+                const updateTime = now.toLocaleTimeString('en-IE', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    hour12: false
+                });
+                const updateDate = `${now.getDate()} ${now.toLocaleDateString('en-IE', { month: 'short' })}`;
+                const count = data.items.length;
+                
+                lastUpdatedDiv.textContent = `${count} update${count !== 1 ? 's' : ''} · Last updated: ${updateTime}, ${updateDate}`;
+
+            } catch (error) {
+                console.error('Error loading updates:', error);
+                contentDiv.innerHTML = '<div class="feed-empty">Failed to find updates</div>';
+                lastUpdatedDiv.textContent = 'Failed to load';
+            }
+        }
+
+        // Load updates on page load
+        loadUpdates();
+    </script>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-left">
+                <h3>Irish Train Updates</h3>
+                <p>An unofficial feed displaying live Irish Rail service updates from Twitter</p>
+            </div>
+            <div class="footer-right">
+                <span style="margin: 0 0.5rem; color: #e5e7eb;">·</span>
+                <a href="https://github.com/MacArdghail/open-irish-rail" target="_blank" rel="noopener noreferrer" aria-label="Visit project on GitHub">GitHub</a>
+            </div>
+        </div>
+
+        <div class="disclaimer">
+            <strong>Disclaimer:</strong> This is an unofficial service not affiliated with Irish Rail (Iarnród Éireann). All updates are sourced from the official <a href="https://twitter.com/IrishRail" target="_blank" rel="noopener noreferrer">@IrishRail</a> Twitter account via Nitter RSS feeds. This service may break at any time if Nitter instances become unavailable. Public transport updates should not be exclusive to Twitter - public information should be accessible to everyone without requiring a social media account.
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 Irish Train Updates</p>
+            <p>Made by <a href="https://github.com/MacArdghail" target="_blank" rel="noopener noreferrer" aria-label="Visit developer's GitHub profile">@MacArdghail</a></p>
+        </div>
+    </footer>
+</body>
+</html>
