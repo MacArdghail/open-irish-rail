@@ -1,4 +1,6 @@
-# Irish Train Updates
+# Irish Train Updates [ARCHIVED]
+
+**[ARCHIVED]: The Nitter feeds it relied on went offline, so it no longer gets updates. A lesson in building on an unofficial data source.**
 
 Live Irish Rail service updates without requiring a Twitter/X account.
 
